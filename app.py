@@ -1,29 +1,20 @@
 import asyncio
 import requests
 import re
-import os
 import pycountry
 from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup
 from datetime import datetime
-from dotenv import load_dotenv
 
-# Load environment variables from .env file
-load_dotenv()
-
-# Get credentials from environment variables (for Heroku)
-BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
-GROUP_ID = int(os.getenv("GROUP_ID"))
-
-# Internal API URL (hardcoded - not exposed to users)
-API_URL = "http://51.75.118.75:20267/api/np2?type=sms"
-
+BOT_TOKEN = "8764456393:AAFdC2K5-7Oxu1r8K8nuk38e1QXBWNtVhyI"
+GROUP_ID = -1003835071270
 bot = Bot(token=BOT_TOKEN)
 
-last_timestamp = None
+API_URL = "http://51.75.118.75:20267/api/np2?type=sms"
+
+last_number = None
 
 
-def fetch_new_otps(since_timestamp=None):
-    """Fetch all OTP records newer than since_timestamp."""
+def fetch_latest_otp():
     try:
         response = requests.get(API_URL, timeout=10)
         data = response.json()
@@ -31,42 +22,19 @@ def fetch_new_otps(since_timestamp=None):
         records = data.get("aaData", [])
         valid = [r for r in records if isinstance(r[0], str) and ":" in r[0]]
         if not valid:
-            return []
+            return None
 
-        if since_timestamp is None:
-            # First run — return only the single latest record
-            latest = valid[0]
-            return [{
-                "time": latest[0],
-                "country": latest[1],
-                "number": latest[2],
-                "service": latest[3],
-                "message": latest[4],
-            }]
-
-        # Return all records newer than since_timestamp
-        new_records = []
-        for r in valid:
-            try:
-                rec_time = datetime.strptime(r[0], "%Y-%m-%d %H:%M:%S")
-                if rec_time > since_timestamp:
-                    new_records.append({
-                        "time": r[0],
-                        "country": r[1],
-                        "number": r[2],
-                        "service": r[3],
-                        "message": r[4],
-                    })
-            except ValueError:
-                continue
-
-        # Send oldest first
-        new_records.reverse()
-        return new_records
-
+        latest = valid[0]
+        return {
+            "time": latest[0],
+            "country": latest[1],
+            "number": latest[2],
+            "service": latest[3],
+            "message": latest[4],
+        }
     except Exception as e:
-        print("Error fetching OTP:", e)
-        return []
+        print("Error:", e)
+        return None
 
 def extract_otp(message):
     match = re.search(r'\d{3}-\d{3}', message)
@@ -154,7 +122,7 @@ def format_message(record):
 <blockquote>📩 Full-Message:</blockquote>
 <pre>{msg}</pre>
 
-Powered By Bilal KING 
+Powered By Sandeva 
 """
 
 
@@ -165,20 +133,20 @@ async def send_otp_message(record):
 
         btn1 = InlineKeyboardButton(
             text="📢 Channel", 
-            url="https://t.me/bilal_982"
+            url="https://t.me/sandevachishere"
         )
         btn2 = InlineKeyboardButton(
             text="🔢 Numbers", 
-            url="https://t.me/ajjeidnxoeodjnd"
+            url="https://t.me/sandevagc"
         )
         
         btn3 = InlineKeyboardButton(
             text="👨‍💻 Developer", 
-            url="https://t.me/bilal_babar"
+            url="https://t.me/Sandevaisheree"
         )
         btn4 = InlineKeyboardButton(
             text="🟢 WhatsApp", 
-            url="https://whatsapp.com/channel/0029Vaj3Xnu17EmtDxTNnQ0G"
+            url="https://wa.me/6281342074706"
         )
         
         keyboard = InlineKeyboardMarkup(
@@ -201,32 +169,25 @@ async def send_otp_message(record):
 
 
 async def main():
-    global last_timestamp
+    global last_number
     print("Bot started... checking API every 5 seconds.")
-    print(f"Bot Token: {BOT_TOKEN[:20]}...")
-    print(f"Group ID: {GROUP_ID}")
 
-    # First run: send the latest record and record its timestamp
-    otps = fetch_new_otps(since_timestamp=None)
-    if otps:
-        otp = otps[0]
+    otp = fetch_latest_otp()
+    if otp:
+        last_number = otp["number"]
         await send_otp_message(otp)
-        last_timestamp = datetime.strptime(otp["time"], "%Y-%m-%d %H:%M:%S")
-        print(f"Initial timestamp set to: {last_timestamp}")
 
     while True:
-        try:
-            new_otps = fetch_new_otps(since_timestamp=last_timestamp)
-            for otp in new_otps:
+        otp = fetch_latest_otp()
+        if otp:
+            current_num = otp["number"]
+            if current_num != last_number:
+                last_number = current_num
                 await send_otp_message(otp)
-                otp_time = datetime.strptime(otp["time"], "%Y-%m-%d %H:%M:%S")
-                if last_timestamp is None or otp_time > last_timestamp:
-                    last_timestamp = otp_time
-        except Exception as e:
-            print(f"Error in main loop: {e}")
 
         await asyncio.sleep(5)
 
 
 if __name__ == "__main__":
     asyncio.run(main())
+        
