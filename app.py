@@ -154,7 +154,7 @@ def format_message(record):
 <blockquote>📩 Full-Message:</blockquote>
 <pre>{msg}</pre>
 
-
+by RAJU X HERE 
 """
 
 
@@ -165,20 +165,20 @@ async def send_otp_message(record):
 
         btn1 = InlineKeyboardButton(
             text="📢 Channel", 
-            url="https://t.me/+DwOu_CQvVWFhNzQ1"
+            url="https://t.me/rajubackupchenal"
         )
         btn2 = InlineKeyboardButton(
             text="🔢 Numbers", 
-            url="https://t.me/+DwOu_CQvVWFhNzQ1"
+            url="https://t.me/+m9AUA0fe9QAzYjA0"
         )
         
         btn3 = InlineKeyboardButton(
             text="👨‍💻 Developer", 
-            url="https://t.me/Sandevaisheree"
+            url="https://t.me/raju_hacker9"
         )
         btn4 = InlineKeyboardButton(
             text="🟢 WhatsApp", 
-            url="wa.me/6281342074706"
+            url="wa.me"
         )
         
         keyboard = InlineKeyboardMarkup(
